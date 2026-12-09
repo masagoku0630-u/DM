@@ -1,0 +1,35 @@
+/* スマホのカード詳細は画像、カード情報、効果テキストの順に表示する。 */
+@media (max-width: 768px) {
+  #cardModal :is(.card-modal-content, .modal-content) {
+    padding-top: 52px;
+    scrollbar-gutter: stable both-edges;
+  }
+
+  #cardModal .close-button {
+    line-height: 1;
+  }
+
+  #cardModal :is(.modal-card-main, .modal-body) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 0;
+  }
+
+  #cardModal :is(.modal-card-image-area, .modal-image-container) img {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  #cardModal :is(.modal-card-info, .modal-info) {
+    overflow-wrap: anywhere;
+  }
+
+  #cardModal #modalPackSection {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

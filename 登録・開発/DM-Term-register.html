@@ -1,0 +1,10 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+  <base href="../DMファイト/"><meta name="viewport" content="width=device-width, initial-scale=1"><title>能力用語登録</title>
+<link rel="stylesheet" href="DM-Term-register.css"><meta name="robots" content="noindex,nofollow"></head><body><nav aria-label="管理用ナビゲーション" style="padding:12px 20px"><a href="../登録・開発/index.html">登録・開発トップへ</a></nav><main><h1>能力用語登録</h1><p>用語の意味と処理を共通登録します。保存後、次に開くファイトに反映されます。</p><p>枚数は「①」「１」「(2)」「【3】」にも対応。発動条件や能力全体の文章解釈は別途必要です。</p>
+<label>登録済み用語<select id="saved"><option value="">新規登録</option></select></label>
+<section class="quick"><h2>① よく使う処理から選ぶ</h2><p>ボタンを押すと設定が入ります。新しい用語は、近い処理を選んで名前を変更できます。登録済みの同名用語は現在の設定を開きます。</p><div id="presets"></div></section><form id="editor"><label>用語名<input id="name" required></label><details><summary>別の呼び方も登録する（任意）</summary><label>別表記（1行ずつ）<textarea id="aliases"></textarea></label></details>
+<label>枚数の指定<select id="number"><option value="suffix">用語の後ろの数字を参照する</option><option value="fixed">固定枚数</option></select></label><label>固定枚数<input id="amount" type="number" min="1" max="100" value="1" required></label>
+<h2>② 内容を確認して保存</h2><p id="summary" class="summary" aria-live="polite"></p><details id="advanced"><summary>詳細設定・独自の処理を作る</summary><p>処理の順番や移動先を変更できます。</p><div id="steps"></div><button type="button" id="add">＋ 処理を追加</button></details><button>保存する</button><button type="button" id="new">新規用語</button><button type="button" id="delete">この用語を削除</button></form>
+<h2>読み取りテスト</h2><textarea id="sample" placeholder="例：独自用語①"></textarea><button id="test">保存前の設定で試す</button><pre id="result"></pre>
+<h2>JSON</h2><button id="export">全用語をJSONに書き出す</button><label>JSONから一覧を置き換える<input id="import" type="file" accept=".json"></label><p>書き出した DM-ability-terms.json を「DMファイト」フォルダに配置すると、別のブラウザにも配布できます。</p><p id="status" role="status"></p><a href="../DM-rule.html">ルール紹介に戻る</a></main>
+<script src="DM-ability-terms.js"></script><script src="DM-Term-register.js"></script></body></html>

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <base href="../DMカードリスト/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>デュエル・マスターズ カード登録</title>
+
+  <link rel="stylesheet" href="../assets/reset.css">
+  <link rel="stylesheet" href="../header.css">
+  <link rel="stylesheet" href="register.css">
+<meta name="robots" content="noindex,nofollow"><script src="../assets/card-catalog.js" data-card-folder="../DMカードリスト/"></script></head>
+
+
+<body><nav aria-label="管理用ナビゲーション" style="padding:12px 20px"><a href="../登録・開発/index.html">登録・開発トップへ</a></nav>
+  <!-- ========================================
+    ページタイトル
+  ======================================== -->
+
+  <h1>
+    デュエル・マスターズ カード登録
+  </h1>
+
+
+  <!-- ========================================
+    登録フォーム
+  ======================================== -->
+
+  <div class="register-form">
+
+
+    <!-- ========================================
+      カード画像
+    ======================================== -->
+
+    <label for="image">
+      カード画像
+    </label>
+
+    <input type="file" id="image" accept="image/*">
+
+
+    <!-- ========================================
+      選択したカード画像のプレビュー
+    ======================================== -->
+
+    <div id="imagePreviewContainer">
+
+      <p>
+        選択中の画像
+      </p>
+
+      <img id="imagePreview" src="" alt="選択したカード画像">
+
+    </div>
+
+
+    <!-- ========================================
+      カード番号
+    ======================================== -->
+
+    <label for="cardId">
+      カード番号
+    </label>
+
+    <input type="text" id="cardId" placeholder="例：DM1 1/110">
+
+
+    <!-- ========================================
+      カード名
+    ======================================== -->
+
+    <label for="name">
+      カード名
+    </label>
+
+    <input type="text" id="name" placeholder="例：ボルシャック・ドラゴン">
+    <label for="furigana">フリガナ</label>
+    <input type="text" id="furigana" placeholder="例：ボルシャック・ドラゴン">
+
+
+    <!-- ========================================
+      コスト
+    ======================================== -->
+
+    <label for="cost">
+      コスト
+    </label>
+
+    <input type="text" id="cost" placeholder="例：6">
+
+
+    <!-- ========================================
+    カードの種類
+    ======================================== -->
+
+    <label>
+      カードの種類
+    </label>
+
+    <div class="card-type-buttons" id="cardTypeButtons">
+
+      <button type="button" class="card-type-button" data-value="指定なし">
+        指定なし
+      </button>
+
+      <button type="button" class="card-type-button" data-value="クリーチャー">
+        クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="呪文">
+        呪文
+      </button>
+
+      <button type="button" class="card-type-button" data-value="進化クリーチャー">
+        進化クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="NEOクリーチャー">
+        NEOクリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="ドリーム・クリーチャー">
+        ドリーム・クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="進化・ドリーム・クリーチャー">
+        進化・ドリーム・クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="NEOドリーム・クリーチャー">
+        NEOドリーム・クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="G-NEOドリーム・クリーチャー">
+        G-NEOドリーム・クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="サイキック">
+        サイキック
+      </button>
+
+      <button type="button" class="card-type-button" data-value="ドラグハート">
+        ドラグハート
+      </button>
+
+      <button type="button" class="card-type-button" data-value="フィールド">
+        フィールド
+      </button>
+
+      <button type="button" class="card-type-button" data-value="城">
+        城
+      </button>
+
+      <button type="button" class="card-type-button" data-value="クロスギア">
+        クロスギア
+      </button>
+
+      <button type="button" class="card-type-button" data-value="エグザイル・クリーチャー">
+        エグザイル・クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="GR">
+        GR
+      </button>
+
+      <button type="button" class="card-type-button" data-value="オーラ">
+        オーラ
+      </button>
+
+      <button type="button" class="card-type-button" data-value="タマシード">
+        タマシード
+      </button>
+
+      <button type="button" class="card-type-button" data-value="デュエリスト">
+        デュエリスト
+      </button>
+
+      <button type="button" class="card-type-button" data-value="デュエルメイト">
+        デュエルメイト
+      </button>
+
+      <button type="button" class="card-type-button" data-value="その他">
+        その他
+      </button>
+
+    </div>
+
+
+    <!-- ========================================
+      カード形態
+    ======================================== -->
+
+    <label>
+      カード形態
+    </label>
+
+    <div class="card-form-buttons" id="cardFormButtons">
+
+      <button type="button" class="card-form-button selected" data-value="通常">
+        通常
+      </button>
+
+      <button type="button" class="card-form-button" data-value="ツインインパクト">
+        ツインインパクト
+      </button>
+
+      <button type="button" class="card-form-button" data-value="裏表">
+        裏表
+      </button>
+
+    </div>
+
+
+    <!-- ========================================
+      カード情報
+    ======================================== -->
+
+    <div id="sideA">
+
+      <p class="optional-field-help">種類に応じて種族・パワーが無効になります。灰色の入力欄はクリックまたはEnterキーで有効にできます。</p>
+      <label for="powerA">
+        パワー
+      </label>
+
+      <input type="text" id="powerA" placeholder="例：6000">
+
+
+      <!-- ========================================
+        文明
+      ======================================== -->
+
+      <label>
+        文明
+      </label>
+
+      <div class="civilization-buttons" id="civilizationButtonsA">
+
+        <button type="button" class="civilization-button civilization-button-a" data-value="火">
+          火
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-a" data-value="水">
+          水
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-a" data-value="自然">
+          自然
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-a" data-value="光">
+          光
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-a" data-value="闇">
+          闇
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-a" data-value="ゼロ">
+          ゼロ
+        </button>
+
+      </div>
+
+
+      <!-- ========================================
+        種族
+      ======================================== -->
+
+      <label for="raceA">
+        種族
+      </label>
+
+      <input type="text" id="raceA" placeholder="例：アーマード・ドラゴン">
+
+
+      <!-- ========================================
+        レアリティ
+      ======================================== -->
+
+      <label for="rarityA">
+        レアリティ
+      </label>
+
+      <select id="rarityA">
+
+        <option value="">
+          選択してください
+        </option>
+
+        <option value="レアリティなし">
+          レアリティなし
+        </option>
+
+        <option value="C">
+          C
+        </option>
+
+        <option value="U">
+          U
+        </option>
+
+        <option value="R">
+          R
+        </option>
+
+        <option value="VR">
+          VR
+        </option>
+
+        <option value="SR">
+          SR
+        </option>
+
+        <option value="OR">
+          OR
+        </option>
+
+        <option value="SPR">
+          SPR
+        </option>
+
+        <option value="DMR">
+          DMR
+        </option>
+
+        <option value="KGM">
+          KGM
+        </option>
+
+        <option value="MAS">
+          MAS
+        </option>
+
+        <option value="DSR">
+          DSR
+        </option>
+
+        <option value="LEG">
+          LEG
+        </option>
+
+        <option value="WVC">
+          WVC
+        </option>
+
+        <option value="VIC">
+          VIC
+        </option>
+
+        <option value="MSZ">
+          MSZ
+        </option>
+
+        <option value="MHZ">
+          MHZ
+        </option>
+
+        <option value="MDS">
+          MDS
+        </option>
+
+        <option value="MDG">
+          MDG
+        </option>
+
+        <option value="FFL">
+          FFL
+        </option>
+
+        <option value="MSS">
+          MSS
+        </option>
+
+        <option value="DG">
+          DG
+        </option>
+
+        <option value="KDR">
+          KDR
+        </option>
+
+        <option value="KGR">
+          KGR
+        </option>
+
+      </select>
+
+
+      <!-- ========================================
+        効果テキスト
+      ======================================== -->
+
+      <label for="effectA">
+        効果テキスト
+      </label>
+
+      <textarea id="effectA" placeholder="カードの効果を入力してください"></textarea>
+
+
+    </div>
+
+
+    <!-- ========================================
+      B面情報
+    ======================================== -->
+
+    <div id="sideB" style="display: none;">
+
+
+      <h2>
+        B面
+      </h2>
+
+
+      <!-- ========================================
+        B面画像
+      ======================================== -->
+
+      <div id="sideBImageArea">
+
+        <label for="imageB">
+          B面カード画像
+        </label>
+
+        <input type="file" id="imageB" accept="image/*">
+
+
+        <div id="imageBPreviewContainer">
+
+          <p>
+            B面画像プレビュー
+          </p>
+
+          <img id="imageBPreview" src="" alt="B面カード画像">
+
+        </div>
+
+      </div>
+
+
+      <!-- ========================================
+        B面カード名
+      ======================================== -->
+
+      <label for="nameB">
+        B面カード名
+      </label>
+
+      <input type="text" id="nameB" placeholder="例：裏面のカード名">
+      <label for="furiganaB">フリガナ</label>
+      <input type="text" id="furiganaB" placeholder="カード名のフリガナ">
+
+
+      <!-- ========================================
+        B面コスト
+      ======================================== -->
+
+      <label for="costB">
+        B面コスト
+      </label>
+
+      <input type="text" id="costB" placeholder="例：6">
+
+      <label>B面カードの種類</label>
+      <div class="card-type-buttons" id="cardTypeButtonsB">
+
+      <button type="button" class="card-type-button" data-value="指定なし">
+        指定なし
+      </button>
+
+      <button type="button" class="card-type-button" data-value="クリーチャー">
+        クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="呪文">
+        呪文
+      </button>
+
+      <button type="button" class="card-type-button" data-value="進化クリーチャー">
+        進化クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="サイキック">
+        サイキック
+      </button>
+
+      <button type="button" class="card-type-button" data-value="ドラグハート">
+        ドラグハート
+      </button>
+
+      <button type="button" class="card-type-button" data-value="フィールド">
+        フィールド
+      </button>
+
+      <button type="button" class="card-type-button" data-value="城">
+        城
+      </button>
+
+      <button type="button" class="card-type-button" data-value="クロスギア">
+        クロスギア
+      </button>
+
+      <button type="button" class="card-type-button" data-value="エグザイル・クリーチャー">
+        エグザイル・クリーチャー
+      </button>
+
+      <button type="button" class="card-type-button" data-value="GR">
+        GR
+      </button>
+
+      <button type="button" class="card-type-button" data-value="オーラ">
+        オーラ
+      </button>
+
+      <button type="button" class="card-type-button" data-value="タマシード">
+        タマシード
+      </button>
+
+      <button type="button" class="card-type-button" data-value="デュエリスト">
+        デュエリスト
+      </button>
+
+      <button type="button" class="card-type-button" data-value="デュエルメイト">
+        デュエルメイト
+      </button>
+
+      <button type="button" class="card-type-button" data-value="その他">
+        その他
+      </button>
+
+    </div>
+
+
+      <!-- ========================================
+        B面パワー
+      ======================================== -->
+
+      <p class="optional-field-help">種類に応じて種族・パワーが無効になります。灰色の入力欄はクリックまたはEnterキーで有効にできます。</p>
+      <label for="powerB">
+        B面パワー
+      </label>
+
+      <input type="text" id="powerB" placeholder="例：6000">
+
+
+      <!-- ========================================
+        B面文明
+      ======================================== -->
+
+      <label>
+        B面文明
+      </label>
+
+      <div class="civilization-buttons" id="civilizationButtonsB">
+
+        <button type="button" class="civilization-button civilization-button-b" data-value="火">
+          火
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-b" data-value="水">
+          水
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-b" data-value="自然">
+          自然
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-b" data-value="光">
+          光
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-b" data-value="闇">
+          闇
+        </button>
+
+        <button type="button" class="civilization-button civilization-button-b" data-value="ゼロ">
+          ゼロ
+        </button>
+
+      </div>
+
+
+      <!-- ========================================
+        B面種族
+      ======================================== -->
+
+      <label for="raceB">
+        B面種族
+      </label>
+
+      <input type="text" id="raceB" placeholder="例：アーマード・ドラゴン">
+
+
+      <!-- ========================================
+        B面効果テキスト
+      ======================================== -->
+
+      <label for="effectB">
+        B面効果テキスト
+      </label>
+
+      <textarea id="effectB" placeholder="カードの効果を入力してください"></textarea>
+
+
+    </div>
+
+
+    <!-- ========================================
+      登録ボタン
+    ======================================== -->
+
+    <button id="registerButton">
+      カードを登録
+    </button>
+
+    <!-- ========================================
+    カード上書きフォーム
+  ======================================== -->
+
+    <div class="overwrite-form">
+
+      <!-- ========================================
+      上書きするカード番号
+    ======================================== -->
+
+      <label for="overwriteCardId">
+        上書きするカード番号
+      </label>
+
+      <input type="text" id="overwriteCardId" placeholder="例：DM1 1/110">
+
+      <!-- ========================================
+      カード情報読み込みボタン
+    ======================================== -->
+
+      <button id="loadOverwriteButton">
+        カード情報を読み込む
+      </button>
+
+      <!-- ========================================
+      カード上書きボタン
+    ======================================== -->
+
+      <button id="overwriteButton">
+        カードを上書き
+      </button>
+
+    </div>
+
+    <!-- JSONエクスポートボタン -->
+    <button id="exportJsonButton">JSONバックアップをダウンロード</button>
+    <p>ダウンロードしたJSONで、元の編集用フォルダの同名ファイルを置き換えてください。置き換え後は表示ページを再読み込みしてください。</p>
+
+    <!-- JSONインポート用ファイル選択 -->
+    <input type="file" id="importJsonInput" accept=".json">
+
+  </div>
+
+  <!-- ========================================
+    JavaScript
+  ======================================== -->
+
+  <script src="register.js"></script>
+
+
+  <script src="../assets/registration-inputs.js"></script>
+  <script src="register-copy.js"></script>
+<script src="DM-card-sort.js"></script><script src="register-relations.js"></script></body>
+
+</html>
