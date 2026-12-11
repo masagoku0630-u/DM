@@ -55,6 +55,7 @@ const dmdecksSaveTarget = (() => {
 })();
 
 const DMDeckStore = (() => {
+  const purposes = {template: 'デッキテンプレート', constructed: '構築済みデッキ', practice: '練習対戦用デッキ'};
   const key = "duelmasters.savedDecks.v1", fileName = "DM-decks_data.json";
   const sourceURL = new URL(fileName, document.currentScript.src).href;
   let bundled = [], fallback = [];
@@ -62,6 +63,9 @@ const DMDeckStore = (() => {
     const map = value => value && typeof value === "object" && !Array.isArray(value);
     if (!Array.isArray(data) || data.some(d => !map(d) || typeof d.id !== "string" || !d.id || typeof d.name !== "string" || d.game !== "DM" || (d.format !== undefined && !["original","advance"].includes(d.format)) || !Array.isArray(d.civilizations) || typeof d.updatedAt !== "string" || !Number.isFinite(Date.parse(d.updatedAt)) || !map(d.main) || !map(d.hyper) || !map(d.gr) || [d.main,d.hyper,d.gr].some(m => Object.values(m).some(q => !Number.isInteger(q) || q < 1)))) throw new Error("デュエル・マスターズのデッキJSONではありません。");
     if (new Set(data.map(d=>d.id)).size !== data.length) throw new Error("デッキIDが重複しています。");
+    if (data.some(deck => deck.purpose !== undefined && !Object.hasOwn(purposes, deck.purpose))) {
+      throw new Error("デッキの用途が正しくありません。");
+    }
     return data;
   }
   function merge(a,b) {
@@ -104,6 +108,6 @@ const DMDeckStore = (() => {
     await BrowserData.save(key,all); bundled=all;
     return all;
   }
-  return {read,load,save,importFile,exportJson:()=>writeJson(read())};
+  return {read,load,save,importFile,purposes,exportJson:()=>writeJson(read())};
 })();
 

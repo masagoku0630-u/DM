@@ -14,7 +14,7 @@
     const src = image?.getAttribute('src')?.trim();
     products.push({
       date: year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0'),
-      name: image?.alt.trim() || title.replace(/^【[^】]+】\s*/, '').replace(/\s+/g, ' '),
+      name: image?.alt.trim() || card.dataset.productName || title.replace(/^【[^】]+】\s*/, '').replace(/\s+/g, ' '),
       code: title.match(/^【([^】]+)】/)?.[1],
       image: src ? new URL(src, response.url).href : '',
       category: card.querySelector('.product-type')?.textContent.trim()

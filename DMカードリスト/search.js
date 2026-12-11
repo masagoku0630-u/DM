@@ -1781,9 +1781,17 @@ resetButton.addEventListener(
     );
 
 
-    displayCards(
-      cards
-    );
+    const requested = new URLSearchParams(location.search).get('product');
+    if (requested) {
+      const packs = document.getElementById('packFilter');
+      const normalize = value => value.normalize('NFKC').toUpperCase().replaceAll('-', '');
+      const match = [...packs.options].find(option => normalize(option.value) === normalize(requested));
+      if (!match) packs.add(new Option(requested, requested));
+      packs.value = match?.value || requested;
+      filterCards();
+    } else {
+      displayCards(cards);
+    }
 
   }
 );

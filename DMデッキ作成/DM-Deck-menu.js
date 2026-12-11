@@ -19,6 +19,15 @@
 
   const $=id=>document.getElementById(id), R=DMDeckRules, params=new URLSearchParams(location.search);
   let deck={game:"DM",format:params.get("format")||"advance",name:"",civilizations:[],main:{},hyper:{},gr:{}}, byId=new Map(), zone="main", saving=false;
+  const purpose = params.get('purpose');
+  if (Object.hasOwn(DMDeckStore.purposes, purpose)) deck.purpose = purpose;
+  let presetsSelect;
+  function refreshPresets() {
+    if (!presetsSelect) return;
+    const records = DMDeckStore.read().filter(row => row.purpose === deck.purpose && row.format === deck.format);
+    presetsSelect.replaceChildren(new Option('新規登録', ''), ...records.map(row => new Option(row.name, row.id)));
+    presetsSelect.value = deck.id || '';
+  }
   let seen={main:new Set(),hyper:new Set(),gr:new Set()}, toastTimer, errorTimer;
   const recipeMode=params.get('recipeRegister')==='1';let sourceRecipe=null,recipePhotos=[],recipeVideos=[],mediaPending=0;
   const recipePanel=document.createElement('fieldset');
@@ -142,11 +151,20 @@
     if(mediaPending){message("写真・動画の読み込みが終わってから保存してください。");return;}
     if(saving)return;deck.name=$("deckName").value.trim();const problems=R.validate(deck,byId,false);if(!deck.name)problems.unshift("デッキ名を入力してください。");errors(problems);if(problems.length){message("登録できません。内容を確認してください。");return;}
     deck.incomplete=R.validate(deck,byId).length>0;
+    if (deck.purpose && !Object.keys(R.zones).some(zone => Object.keys(deck[zone]).length)) {
+      message('カードを1枚以上追加してください。');
+      return;
+    }
+    if (deck.purpose && deck.purpose !== 'template' && deck.incomplete) {
+      errors(R.validate(deck,byId));
+      message('構築条件を満たしたデッキを登録してください。');
+      return;
+    }
 
     saving=true;$("saveDeck").disabled=true;$("reviewSaveDeck").disabled=true;
     try{deck.civilizations=R.civilizations(deck,byId);
     if(recipeMode){if(!$('recipeCharacter').value.trim())throw Error('キャラクターを入力してください');const convert=key=>Object.entries(deck[key]).map(([cardNumber,quantity])=>({cardNumber,quantity}));const result=await DMRecipeStore.save({...sourceRecipe,recipeId:sourceRecipe?.recipeId,title:deck.name,character:$('recipeCharacter').value.trim(),format:deck.format,main:convert('main'),hyper:convert('hyper'),gr:convert('gr'),photos:recipePhotos,videos:recipeVideos,incomplete:deck.incomplete});if(recipeMode)$('recipeFormat').value=deck.format;savedContents=contents();message(result.message);showSaveComplete();return;}
-    const saved=await DMDeckStore.save(deck);deck=saved.deck;if(recipeMode)$('recipeFormat').value=deck.format;savedContents=contents();history.replaceState(null,"",`?deck=${encodeURIComponent(deck.id)}`);message(saved.message+(deck.incomplete?" 未完成デッキとして保存しました。":""));showSaveComplete();}
+    const saved=await DMDeckStore.save(deck);deck=saved.deck;if(recipeMode)$('recipeFormat').value=deck.format;savedContents=contents();history.replaceState(null,"",`?deck=${encodeURIComponent(deck.id)}`);refreshPresets();message(saved.message+(deck.incomplete?" 未完成デッキとして保存しました。":""));showSaveComplete();}
     catch(e){message(e.name==="AbortError"?"保存をキャンセルしました。編集内容は残っています。":`保存できませんでした：${e.message}`);}
     finally{saving=false;$("saveDeck").disabled=false;$("reviewSaveDeck").disabled=false;}
   });
@@ -173,12 +191,32 @@
       cards=[...byId.values()];
       populatePackFilter();
       if(params.has("deck")){const found=DMDeckStore.read().find(d=>d.id===params.get("deck"));if(!found)throw new Error("保存済みデッキが見つかりません。");deck=structuredClone(found);}
+      else if (params.has('preset')) {
+        const preset = DMDeckStore.read().find(d => d.id === params.get('preset') &&
+          ['template', 'constructed'].includes(d.purpose));
+        if (!preset) throw Error('登録済みのデッキ構成が見つかりません。');
+        deck.name = preset.name;
+        deck.format = preset.format;
+        for (const zone of Object.keys(R.zones)) deck[zone] = {...preset[zone]};
+      }
       else if(params.has("recipeId")){
         const recipe=recipes.find(r=>r.recipeId===params.get("recipeId"));if(!recipe)throw new Error("再現デッキが見つかりません。");deck.name=recipe.title||"";deck.format=recipe.format||"advance";
         for(const z of Object.keys(R.zones))for(const e of recipe[z]||[]){deck[z][e.cardNumber]=(deck[z][e.cardNumber]||0)+(e.quantity??1);}
       }
       deck.format=R.format(deck);
       if(!R.formats[deck.format])throw new Error("topからオリジナルかアドバンスを選択してください。");
+      if (deck.purpose) {
+        const label = document.createElement('label');
+        label.textContent = DMDeckStore.purposes[deck.purpose] + '登録（' + R.formats[deck.format] + '） ';
+        presetsSelect = document.createElement('select');
+        refreshPresets();
+        presetsSelect.onchange = () => {
+          const query = presetsSelect.value ? {deck: presetsSelect.value} : {purpose: deck.purpose, format: deck.format};
+          location.href = '?' + new URLSearchParams(query);
+        };
+        label.append(presetsSelect);
+        $('deckName').closest('.dm-toolbar').before(label);
+      }
       $("deckZones").querySelectorAll("button").forEach(b=>{b.hidden=deck.format==="original"&&b.dataset.zone!=="main";});
       $("deckName").value=deck.name;if(recipeMode)$('recipeFormat').value=deck.format;savedContents=contents();refresh();errors(R.validate(deck,byId,false));$("saveDeck").disabled=false;$("openDeckReview").disabled=false;message("＋／−で枚数を変更できます。画像を押すとカード詳細を表示します。"+localWarning);
       if(params.has("recipeId"))$("openDeckReview").click();

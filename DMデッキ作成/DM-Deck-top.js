@@ -1,7 +1,7 @@
 (() => {
   const $=id=>document.getElementById(id),colors={火:"#ef7777",水:"#83c8ee",自然:"#8bd693",光:"#ffe67a",闇:"#c49be1",ゼロ:"#ddd"};
   function linkFor(deck,recipe=false){
-    const a=document.createElement("a"),title=document.createElement("strong"),detail=document.createElement("span");a.className="saved-deck";a.target="_blank";a.rel="noopener noreferrer";a.href=`DM-Deck-menu.html?${recipe?"recipeId":"deck"}=${encodeURIComponent(recipe?deck.recipeId:deck.id)}`;title.textContent=recipe?deck.title:deck.name;
+    const a=document.createElement("a"),title=document.createElement("strong"),detail=document.createElement("span");a.className="saved-deck";a.target="_blank";a.rel="noopener noreferrer";a.href=`DM-Deck-menu.html?${recipe?"recipeId":deck.purpose?"preset":"deck"}=${encodeURIComponent(recipe?deck.recipeId:deck.id)}`;title.textContent=recipe?deck.title:deck.name;
     if(!recipe){const civs=(deck.civilizations||[]).filter(c=>colors[c]),palette=civs.map(c=>colors[c]);a.style.background=palette.length>1?`linear-gradient(120deg,${palette.join(",")})`:palette[0]||"#eee";detail.textContent=`${civs.join("/")||"文明なし"} ｜ 作成日 ${new Date(deck.createdAt||deck.updatedAt).toLocaleDateString("ja-JP")}`;}
     else detail.textContent=deck.character||"再現デッキの内容を確認";
     if(recipe)detail.textContent=`${DMDeckRules.formats[DMDeckRules.format(deck)] || "形式不明"} ｜ `+detail.textContent;
@@ -76,7 +76,7 @@
       }
       dialog.append(grid);
     }
-    const edit=document.createElement('a');edit.textContent=recipe?'このレシピから作成':'このデッキを編集';edit.href='DM-Deck-menu.html?'+(recipe?'recipeId='+encodeURIComponent(deck.recipeId):'deck='+encodeURIComponent(deck.id));edit.target='_blank';edit.rel='noopener noreferrer';dialog.append(edit);
+    const edit=document.createElement('a');edit.textContent=recipe?'このレシピから作成':deck.purpose?'この構成で作成':'このデッキを編集';edit.href='DM-Deck-menu.html?'+(recipe?'recipeId='+encodeURIComponent(deck.recipeId):(deck.purpose?'preset=':'deck=')+encodeURIComponent(deck.id));edit.target='_blank';edit.rel='noopener noreferrer';dialog.append(edit);
     if(recipe){
       if(deck.photos?.length){const viewport=document.createElement('div'),track=document.createElement('div');viewport.className='dm-recipe-photos';track.className='dm-recipe-photo-track';for(let n=0;n<2;n++){const group=document.createElement('div');group.className='dm-recipe-photo-group';for(const src of deck.photos){const img=new Image();img.src=src;img.alt=deck.title+'の写真';group.append(img);}track.append(group);}viewport.append(track);dialog.append(viewport);}
       for(const video of deck.videos||[]){const b=document.createElement('button');b.textContent=video.title||'動画';if(video.thumbnail){const img=new Image();img.src=video.thumbnail;img.alt='';img.style.width='160px';b.prepend(img);}b.onclick=()=>{const d=document.createElement('dialog'),v=document.createElement('video'),close=document.createElement('button');v.src=video.src;v.poster=video.thumbnail||'';v.controls=true;v.playsInline=true;v.style.width='min(800px,75vw)';close.textContent='閉じる';close.onclick=()=>d.close();d.append(v,close);document.body.append(d);d.onclose=()=>{v.pause();d.remove();};d.showModal();};dialog.append(b);}
@@ -86,11 +86,18 @@
   function render(){
     try{
       const decks=DMDeckStore.read().sort((a,b)=>(a.createdAt||a.updatedAt).localeCompare(b.createdAt||b.updatedAt));
-      const matches=decks.filter(d=>(!$("savedFormat").value||DMDeckRules.format(d)===$("savedFormat").value)
+      const normal = decks.filter(d => !d.purpose);
+      const matches=normal.filter(d=>(!$("savedFormat").value||DMDeckRules.format(d)===$("savedFormat").value)
         &&(!$("savedCiv").value||(d.civilizations||[]).includes($("savedCiv").value)));
       const list=$("savedDeckList");
       list.replaceChildren(...matches.map(d=>linkFor(d)));
-      if(!matches.length)list.textContent=decks.length?"絞り込みに一致するデッキはありません。":"保存したデッキはまだありません。";
+      if(!matches.length)list.textContent=normal.length?"絞り込みに一致するデッキはありません。":"保存したデッキはまだありません。";
+      for (const purpose of ['template', 'constructed']) {
+        const target = $(purpose + 'DeckList');
+        const entries = decks.filter(deck => deck.purpose === purpose);
+        target.replaceChildren(...entries.map(deck => linkFor(deck)));
+        if (!entries.length) target.textContent = '登録済みのデッキはありません。';
+      }
     }catch(e){$("deckJsonStatus").textContent=e.message;}
   }
   for(const id of ["savedFormat","savedCiv"])$(id).addEventListener("change",render);

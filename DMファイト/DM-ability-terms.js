@@ -1,6 +1,8 @@
 /* 用語辞書。能力全体の発動条件は解釈せず、確認された用語処理のみを実行する。 */
 const AbilityTerms=(()=>{
  const key='duelmasters.abilityTerms.v1';
+ const source = typeof document === 'undefined' ? 'DM-ability-terms.json' :
+   new URL('DM-ability-terms.json', document.currentScript.src).href;
  const zones=['deck','hand','mana','grave','bind','shield','hyper','gr'];
  const norm=s=>String(s).normalize('NFKC');
  function validate(rows){
@@ -8,16 +10,21 @@ const AbilityTerms=(()=>{
   const names=new Set();
   for(const t of rows){
    if(!t||typeof t.name!=='string'||!t.name.trim()||!Array.isArray(t.aliases)||!['suffix','fixed'].includes(t.number)||!Number.isInteger(t.amount)||t.amount<1||t.amount>100||!Array.isArray(t.steps)||!t.steps.length)throw Error('用語・枚数・処理を確認してください');
-   for(const name of [t.name,...t.aliases]){if(typeof name!=='string'||!name.trim()||names.has(norm(name)))throw Error('用語名・別表記が重複しています');names.add(norm(name));}
+   if (t.cardId !== undefined && (typeof t.cardId !== 'string' || !t.cardId.trim())) throw Error('対象カード番号を確認してください');
+   for(const name of [t.name,...t.aliases]){
+    const key=JSON.stringify([t.cardId || '',norm(name)]);
+    if(typeof name!=='string'||!name.trim()||names.has(key))throw Error('同じ対象の用語名・別表記が重複しています');
+    names.add(key);
+   }
    for(const s of t.steps)if(!['move','flip'].includes(s.op)||!zones.includes(s.source)||!zones.includes(s.destination)||!['any','up','down'].includes(s.face)||!['choose','top'].includes(s.selection)||(s.op==='flip'&&(s.source!=='shield'||s.face==='any'))||(s.op==='move'&&s.source===s.destination))throw Error('処理の移動元・移動先・表裏条件を確認してください');
   }return rows;
  }
- async function load(){const raw=localStorage.getItem(key);if(raw!==null)return validate(JSON.parse(raw));const res=await fetch('DM-DM-ability-terms.json',{cache:'no-store'});if(!res.ok)throw Error('用語JSONを読み込めません');return validate(await res.json());}
+ async function load(){const raw=localStorage.getItem(key);if(raw!==null)return validate(JSON.parse(raw));const res=await fetch(source,{cache:'no-store'});if(!res.ok)throw Error('用語JSONを読み込めません');return validate(await res.json());}
  function save(rows){localStorage.setItem(key,JSON.stringify(validate(rows)));}
- function parse(text,rows){
+ function parse(text,rows,cardId){
   const input=norm(text),out=[],matches=[];
-  for(const term of rows)for(const alias of [term.name,...term.aliases]){const word=norm(alias);let pos=0;while((pos=input.indexOf(word,pos))>=0){matches.push({term,pos,end:pos+word.length});pos+=word.length;}}
-  matches.sort((a,b)=>a.pos-b.pos||b.end-a.end);let end=-1;
+  for(const term of rows.filter(term=>!term.cardId || term.cardId===cardId))for(const alias of [term.name,...term.aliases]){const word=norm(alias);let pos=0;while((pos=input.indexOf(word,pos))>=0){matches.push({term,pos,end:pos+word.length});pos+=word.length;}}
+  matches.sort((a,b)=>a.pos-b.pos||b.end-a.end||Number(Boolean(b.term.cardId))-Number(Boolean(a.term.cardId)));let end=-1;
   for(const m of matches){if(m.pos<end)continue;end=m.end;const digit=input.slice(m.end).match(/^\s*[】\]]?\s*[（(【\[]?\s*(\d+)(?!\d)/);const amount=m.term.number==='suffix'?(digit?Number(digit[1]):null):m.term.amount;
    out.push({...m,amount,error:!Number.isInteger(amount)||amount<1||amount>100?'後ろの枚数を読み取れません（1〜100）':''});}
   return out;

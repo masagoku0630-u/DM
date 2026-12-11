@@ -20,6 +20,15 @@ let currentCategory = "all";
 let currentReleaseYear = "all";
 let currentSort = "new";
 let currentPage = 1;
+if (products.some(product => product.kind === "pr")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.kind = "pr";
+  button.className = "category-tab";
+  button.setAttribute("aria-pressed", "false");
+  button.textContent = "プロモーション";
+  document.querySelector(".category-tabs").append(button);
+}
 const categoryTabs = document.querySelectorAll(".category-tab");
 const releaseYearTabs = document.querySelector(".release-year-tabs");
 const sortSelect = document.getElementById("sort");
@@ -175,7 +184,36 @@ window.addEventListener("popstate", () => {
   scrollToProductTop();
 });
 
-createReleaseYearButtons();
-loadStateFromURL();
-renderProducts();
-saveHistory(true);
+const requestedProduct = new URLSearchParams(location.search).get("product");
+if (requestedProduct) {
+  const product = products.find(row => row.code.toUpperCase() === requestedProduct.toUpperCase());
+  const back = document.createElement("a");
+  back.href = "DM-goods-top.html";
+  back.textContent = "商品一覧に戻る";
+  document.getElementById("productHeading").before(back);
+  for (const control of [...categoryTabs, releaseYearTabs, sortSelect]) control.hidden = true;
+  productGrid.replaceChildren();
+  if (product) {
+    const card = product.element;
+    const wrapper = card.querySelector(".product-link");
+    if (wrapper) {
+      const info = document.createElement("div");
+      info.className = wrapper.className;
+      info.append(...wrapper.childNodes);
+      wrapper.replaceWith(info);
+    }
+    const cards = document.createElement("a");
+    cards.className = "product-cards-link";
+    cards.href = "../DMカードリスト/DM-list.html?" + new URLSearchParams({product: product.code});
+    cards.textContent = "収録カードを見る";
+    card.querySelector(".product-info").append(cards);
+    productGrid.append(card);
+  } else {
+    productGrid.textContent = "指定された商品は見つかりません。";
+  }
+} else {
+  createReleaseYearButtons();
+  loadStateFromURL();
+  renderProducts();
+  saveHistory(true);
+}
