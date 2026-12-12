@@ -4,8 +4,21 @@ const DMRecipeStore=(()=>{
  function merge(...lists){const map=new Map();for(const list of lists)for(const r of list){const old=map.get(r.recipeId);if(!old||!old.updatedAt||(r.updatedAt&&r.updatedAt>=old.updatedAt))map.set(r.recipeId,r);}return [...map.values()];}
  function read(){return structuredClone(merge(bundled,validate(JSON.parse(localStorage.getItem(key)||'{"recipes":[]}')),fallback));}
  async function load(legacy=[], {fresh = true} = {}){const response=await CardCatalog.fetch(sourceURL,fresh ? {cache:'no-store'} : undefined);if(!response.ok)throw Error(file+'を読み込めません');bundled=merge(legacy.map(r=>({...r,format:r.format||'advance',character:r.character||'',main:r.main||[],hyper:r.hyper||[],gr:r.gr||[]})),validate(await response.json()));const stored=await BrowserData.fallback(key);fallback=stored?validate(stored):[];return read();}
- function download(rows){const url=URL.createObjectURL(new Blob([JSON.stringify({recipes:rows},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- async function save(recipe){const saved={...recipe,recipeId:recipe.recipeId||'dm-'+crypto.randomUUID(),updatedAt:new Date().toISOString()};validate({recipes:[saved]});const all=merge(read(),[saved]);download(all);bundled=all;let message='全レシピを含むJSONをダウンロードしました。';try{await BrowserData.save(key,{recipes:all});}catch{message+=' ブラウザへの保存ができなかったため、JSONを配置してください。';}return {recipe:saved,message};}
+ async function save(recipe) {
+  const saved = {...recipe, recipeId: recipe.recipeId || 'dm-' + crypto.randomUUID(), updatedAt: new Date().toISOString()};
+  validate({recipes: [saved]});
+  const data = await JsonPublisher.publish('DMデッキ作成/' + file, disk => {
+   const recipes = merge(validate(disk), read(), [saved]);
+   const next = {...disk, recipes};
+   validate(next);
+   return next;
+  });
+  bundled = data.recipes;
+  let message = '再現デッキの公開用JSONを上書きしました。';
+  try { await BrowserData.save(key, data); }
+  catch { message += ' ブラウザ内の控えは更新できませんでした。'; }
+  return {recipe: saved, message};
+ }
  async function importFile(file){const incoming=validate(JSON.parse(await file.text())),all=merge(read(),incoming);await BrowserData.save(key,{recipes:all});bundled=all;return read();}
  return {load,read,save,importFile,validate};
 })();

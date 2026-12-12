@@ -7,8 +7,20 @@
  if(layout)layout.forEach(row);else for(const z of ['main','hyper','gr'])for(const [id,count] of Object.entries(deck[z]||{}))row({id,count,zone:z==='main'?'deck':z,face:'A',tapped:false,faceDown:z==='main'||z==='gr'});select.onchange=()=>renderSide(p,select.value);
  }
  function render(m){current=m||null;$('title').value=m?.title||'';$('turn').value=m?.turn??0;$('phase').value=m?.phase||'charge';for(let p=0;p<2;p++)renderSide(p,m?.deckIds[p],m?.layout[p]);}
- function save(){const layout=[0,1].map(p=>[...$('rows'+p).children].map(box=>({id:box.dataset.id,...Object.fromEntries([...box.querySelectorAll('[data-key]')].map(i=>[i.dataset.key,i.type==='checkbox'?i.checked:i.type==='number'?Number(i.value):i.value]))})));const deckIds=[0,1].map(p=>$('deck'+p).value),selected=deckIds.map(id=>decks.find(d=>d.id===id));if(selected.some(d=>!d))throw Error('デッキを選択してください');const state=DMFight.start(selected,cards).state;DMMissions.configure(state,selected,layout);current=DMMissions.save({id:current?.id,title:$('title').value.trim(),turn:Number($('turn').value),phase:$('phase').value,deckIds,layout});$('status').textContent='保存しました：'+current.id;refresh();return current;}
+ function save(published){const layout=[0,1].map(p=>[...$('rows'+p).children].map(box=>({id:box.dataset.id,...Object.fromEntries([...box.querySelectorAll('[data-key]')].map(i=>[i.dataset.key,i.type==='checkbox'?i.checked:i.type==='number'?Number(i.value):i.value]))})));const deckIds=[0,1].map(p=>$('deck'+p).value),selected=deckIds.map(id=>decks.find(d=>d.id===id));if(selected.some(d=>!d))throw Error('デッキを選択してください');const state=DMFight.start(selected,cards).state;DMMissions.configure(state,selected,layout);current=DMMissions.save({id:current?.id,title:$('title').value.trim(),turn:Number($('turn').value),phase:$('phase').value,deckIds,layout},published);$('status').textContent='保存しました：'+current.id;refresh();return current;}
  function refresh(){$('mission').replaceChildren(new Option('新規作成（ID自動）',''));for(const m of DMMissions.read())$('mission').add(new Option(m.id+' '+m.title,m.id));$('mission').value=current?.id||'';}
- $('mission').onchange=()=>render(DMMissions.read().find(m=>m.id===$('mission').value));$('save').onclick=()=>{try{save();const url=URL.createObjectURL(new Blob([JSON.stringify(DMMissions.exportData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='DM-missions.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('status').textContent=e.message;}};$('preview').onclick=()=>{try{const m=save();location.assign('DM-fight.html?mission='+encodeURIComponent(m.id));}catch(e){$('status').textContent=e.message;}};
+ $('mission').onchange=()=>render(DMMissions.read().find(m=>m.id===$('mission').value));$('save').onclick = async () => {
+  $('save').disabled = true;
+  try {
+   await JsonPublisher.publish('DMファイト/DM-missions.json', disk => {
+    const existing = DMMissions.validate(disk);
+    save(existing);
+    return {...disk, missions: JsonPublisher.merge(existing, DMMissions.read(), row => row.id)};
+   });
+   $('status').textContent = 'ミッションの公開用JSONを上書きしました。';
+  } catch (e) { $('status').textContent = e.message; }
+  finally { $('save').disabled = false; }
+ };
+ $('preview').onclick=()=>{try{const m=save();location.assign('DM-fight.html?mission='+encodeURIComponent(m.id));}catch(e){$('status').textContent=e.message;}};
  try{decks=(await DMDeckStore.load()).filter(deck => deck.purpose !== "template");const response=await CardCatalog.fetch('../DMカードリスト/DM-cards_data.json');if(!response.ok)throw Error('カードJSONを読み込めません');cards=new Map((await CardCatalog.withLocal(await response.json(),'dmCardsDB')).map(c=>[c.cardId,c]));await DMMissions.load();refresh();render();}catch(e){$('status').textContent=e.message;}
 })();
