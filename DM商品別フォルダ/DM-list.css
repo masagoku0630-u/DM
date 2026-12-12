@@ -326,13 +326,14 @@
 
 .product-info {
   padding: 18px 17px 22px;
+  container-type: inline-size;
 }
 
 
 .product-info h3 {
   min-height: 100px;
 
-  font-size: 17px;
+  font-size: clamp(12px, 6.4cqi, 17px);
 
   line-height: 1.55;
 
@@ -1071,6 +1072,7 @@
 
 .product-info h3 {
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .goods-empty {
