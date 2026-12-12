@@ -1,6 +1,6 @@
 (async () => {
-  const goods = 'DM商品別フォルダ/DM-goods-top.html';
-  const response = await fetch(goods);
+  const goods = new URL('DM商品別フォルダ/DM-goods-top.html', document.baseURI);
+  const response = await BrowserData.cachedFetch(goods);
   if (!response.ok) throw Error('商品情報を読み込めませんでした。');
   const page = new DOMParser().parseFromString(await response.text(), 'text/html');
   const products = [];
@@ -16,7 +16,7 @@
       date: year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0'),
       name: image?.alt.trim() || card.dataset.productName || title.replace(/^【[^】]+】\s*/, '').replace(/\s+/g, ' '),
       code: title.match(/^【([^】]+)】/)?.[1],
-      image: src ? new URL(src, response.url).href : '',
+      image: src ? new URL(src, response.url || goods).href : '',
       category: card.querySelector('.product-type')?.textContent.trim()
     });
   }

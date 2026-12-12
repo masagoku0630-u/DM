@@ -41,7 +41,7 @@ function parseRecipeJsonc(text) {
 }
 
 
-async function load() { const response = await fetch(sourceURL, {cache:"no-store"}); if (!response.ok) throw new Error("再現デッキを読み込めませんでした。"); const data = parseRecipeJsonc(await response.text()); if (!Array.isArray(data.recipes)) throw new Error("再現デッキの形式が不正です。"); return typeof DMRecipeStore!=="undefined" ? DMRecipeStore.load(data.recipes) : data.recipes; }
+async function load({fresh = true} = {}) { const response = fresh ? await fetch(sourceURL, {cache:"no-store"}) : await BrowserData.cachedFetch(sourceURL); if (!response.ok) throw new Error("再現デッキを読み込めませんでした。"); const data = parseRecipeJsonc(await response.text()); if (!Array.isArray(data.recipes)) throw new Error("再現デッキの形式が不正です。"); return typeof DMRecipeStore!=="undefined" ? DMRecipeStore.load(data.recipes, {fresh}) : data.recipes; }
 return {parse:parseRecipeJsonc,load};
 })();
 if(typeof module!=="undefined") module.exports=DMDeckRecipes;

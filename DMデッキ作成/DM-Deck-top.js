@@ -106,7 +106,7 @@
   window.addEventListener("pageshow",refresh);window.addEventListener("storage",render);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
   $("importDeckJson").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{await DMDeckStore.importFile(file);render();$("deckJsonStatus").textContent="デッキJSONを読み込みました。";}catch(error){$("deckJsonStatus").textContent=error.message;}finally{e.target.value="";}});
   if ($("recipeList") && $("recipeStatus")) {
-    DMDeckRecipes.load().then(recipes=>{$("recipeList").replaceChildren(...recipes.map(r=>linkFor(r,true)));$("recipeStatus").textContent=recipes.length?"レシピを選ぶと画像付きの内容確認を開きます。":"再現デッキはまだ登録されていません。";}).catch(e=>$("recipeStatus").textContent=e.message);
+    DMDeckRecipes.load({fresh: false}).then(recipes=>{$("recipeList").replaceChildren(...recipes.map(r=>linkFor(r,true)));$("recipeStatus").textContent=recipes.length?"レシピを選ぶと画像付きの内容確認を開きます。":"再現デッキはまだ登録されていません。";}).catch(e=>$("recipeStatus").textContent=e.message);
   }
   refresh();
 })();

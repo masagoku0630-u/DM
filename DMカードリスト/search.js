@@ -1414,8 +1414,7 @@ function displayCards(
     );
 
 
-  const fragment = document.createDocumentFragment();
-  sortedCards.forEach(
+  CardCatalog.renderCardList(cardList, sortedCards,
     function (card) {
 
       const div =
@@ -1543,13 +1542,9 @@ function displayCards(
 
 
       window.DMDeckEditor?.decorate(div, card);
-      fragment.appendChild(
-        div
-      );
-
+      return div;
     }
   );
-  cardList.replaceChildren(fragment);
 
 }
 
