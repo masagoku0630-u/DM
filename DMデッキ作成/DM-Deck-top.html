@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../assets/reset.css">
   <link rel="stylesheet" href="../header.css">
   <link rel="stylesheet" href="DM-Deck.css">
+  <link rel="stylesheet" href="../assets/deck-layout.css">
 <script src="../assets/card-catalog.js" data-card-folder="../DMカードリスト/"></script>  <link rel="stylesheet" href="../assets/portfolio-return.css">
 </head>
 
@@ -26,15 +27,7 @@
     </div>
   </header>
   <main class="dm-top">
-    <h1>デュエル・マスターズ デッキ作成</h1>
-    <p>レギュレーションを選んで、新しいデッキを作成してください。</p>
-    <div class="format-selection">
-      <a class="new-deck" href="DM-Deck-menu.html?format=original" target="_blank"
-        rel="noopener noreferrer"><strong>オリジナル</strong><span>メインデッキのみで作成</span></a>
-      <a class="new-deck" href="DM-Deck-menu.html?format=advance" target="_blank"
-        rel="noopener noreferrer"><strong>アドバンス</strong><span>超次元・超GRなども使用して作成</span></a>
-    </div>
-    <section>
+    <section class="deck-list-section">
       <h2>保存したデッキ</h2>
       <p>保存用JSONを自動で読み込みます。デッキを選ぶと内容を確認できます。確認画面から再編集できます。</p>
       <details>
@@ -43,9 +36,22 @@
       <p id="deckJsonStatus" role="status"></p>
       <div class="saved-filters"><label>レギュレーション <select id="savedFormat"><option value="">すべて</option><option value="original">オリジナル</option><option value="advance">アドバンス</option></select></label><label>文明 <select id="savedCiv"><option value="">すべて</option><option>火</option><option>水</option><option>自然</option><option>光</option><option>闇</option><option>ゼロ</option></select></label></div><div id="savedDeckList"></div>
     </section>
-    <section><h2>デッキテンプレート</h2><div id="templateDeckList"></div></section>
-    <section><h2>構築済みデッキ</h2><div id="constructedDeckList"></div></section>
-    <section><h2>再現デッキ</h2><p id="recipeStatus" role="status"></p><div id="recipeList"></div></section>
+    <section class="deck-page-heading">
+      <h1>デュエル・マスターズ デッキ作成</h1>
+      <p>デッキの作成方法を選択してください。</p>
+    </section>
+    <section class="deck-selection-section">
+      <h2>レギュレーションを選択</h2>
+      <div class="format-selection">
+        <a class="new-deck" href="DM-Deck-menu.html?format=original" target="_blank"
+          rel="noopener noreferrer"><strong>オリジナル</strong><span>メインデッキのみで作成</span></a>
+        <a class="new-deck" href="DM-Deck-menu.html?format=advance" target="_blank"
+          rel="noopener noreferrer"><strong>アドバンス</strong><span>超次元・超GRなども使用して作成</span></a>
+      </div>
+    </section>
+    <section class="deck-list-section"><h2>デッキテンプレート</h2><div id="templateDeckList"></div></section>
+    <section class="deck-list-section"><h2>構築済みデッキ</h2><div id="constructedDeckList"></div></section>
+    <section class="deck-list-section"><h2>再現デッキ</h2><p id="recipeStatus" role="status"></p><div id="recipeList"></div></section>
   </main>
   <script src="DM-Deck-rules.js"></script>
   <script src="DM-Deck-store.js"></script>

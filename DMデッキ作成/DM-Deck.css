@@ -7,7 +7,8 @@
 .dm-editor button,#deckReview button,.dm-top button { font:inherit; padding:10px 16px; border:1px solid #c6c6c6; border-radius:7px; background:white; cursor:pointer; }
 .dm-editor button:disabled,#deckReview button:disabled { opacity:.4; cursor:not-allowed; }
 .dm-editor input:not([type=checkbox]):not([type=radio]),#deckReview input { font:inherit; padding:10px; border:1px solid #aaa; border-radius:6px; max-width:100%; }
-.dm-tabs button[aria-pressed=true],#saveDeck,#reviewSaveDeck,.new-deck { background:#a91c25; color:white; }
+.dm-editor :is(select, fieldset, input[type=file]), #deckReview input { box-sizing:border-box; min-width:0; max-width:100%; }
+.dm-tabs button[aria-pressed=true],#saveDeck,#reviewSaveDeck,.new-deck { background:#193b68; color:white; }
 .new-deck { display:inline-block; text-decoration:none; padding:16px 24px; border-radius:8px; margin:20px 0; }
 .format-selection { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:18px; }
 .format-selection .new-deck { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:120px; text-align:center; }

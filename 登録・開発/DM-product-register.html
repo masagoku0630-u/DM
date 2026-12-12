@@ -7,11 +7,13 @@
   <title>商品情報登録 | デュエル・マスターズ</title>
   <link rel="stylesheet" href="../admin.css">
   <style>
-    .product-form { display: grid; gap: 1rem; max-width: 42rem; }
-    .product-form label { display: grid; gap: .25rem; }
-    .product-form :is(select, textarea, button), #existing { font: inherit; }
+    main label { display: grid; gap: 4px; margin: 16px 0; }
+    main :is(input, select, textarea, button) { box-sizing: border-box; font: inherit; padding: 10px; max-width: 100%; }
+    main :is(input, select, textarea) { width: 100%; }
+    main textarea { min-height: 100px; }
+    .product-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     .product-form img { display: block; max-width: min(100%, 220px); max-height: 220px; object-fit: contain; }
-    .product-form button { justify-self: start; }
+    main button { cursor: pointer; }
   </style>
   <script src="../assets/card-catalog.js" defer></script>
   <script src="../DM商品別フォルダ/DM-product-register.js" defer></script>

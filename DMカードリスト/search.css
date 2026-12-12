@@ -12,7 +12,7 @@
 .close-button { position: absolute; top: 12px; right: 18px; color: #555; font-size: 32px; font-weight: 700; cursor: pointer; }.close-button:hover { color: #b3131b; }
 .modal-body { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); gap: 30px; }.modal-image-container img { width: 100%; height: auto; border-radius: 6px; }.modal-info h2 { margin: 0 0 18px; font-size: 26px; }.modal-info p { margin: 9px 0; }.modal-effect-text { padding: 12px; border-radius: 6px; background: #f4f4f4; white-space: pre-wrap; }.modal-side-b { margin-top: 20px; padding-top: 14px; border-top: 1px solid #ddd; }.modal-side-b h3 { margin: 0 0 8px; }.modal-side-b p { white-space: pre-line; }
 
-@media (max-width: 700px) { body { padding: 0 15px 20px; }.modal-content { padding: 24px 18px; }.modal-body { grid-template-columns: 1fr; }.search-item input[type="text"] { font-size: 15px; } }
+@media (max-width: 700px) { body { padding-bottom: 20px; } .search-area, #cardList { margin-inline: 15px; }.modal-content { padding: 24px 18px; }.modal-body { grid-template-columns: 1fr; }.search-item input[type="text"] { font-size: 15px; } }
 .modal-side-b[hidden] { display: none; }
 #modalName { white-space: pre-line; }
 #modalImage { border-radius: 4.2% / 2.9%; }
